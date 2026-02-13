@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs'); // Added to read the JSON file
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -7,7 +8,8 @@ const PORT = process.env.PORT || 3000;
 // Serve static files from the "public" folder
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Define routes for different pages
+// --- Define routes for different pages ---
+
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'index.html'));
 });
@@ -18,6 +20,24 @@ app.get('/about', (req, res) => {
 
 app.get('/contact', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'contact.html'));
+});
+
+// 1. Route to serve the Blog Page (HTML)
+app.get('/blog', (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'blog.html'));
+});
+
+// 2. API Route to serve the JSON data dynamically
+app.get('/api/posts', (req, res) => {
+    const postsPath = path.join(__dirname, 'data', 'posts.json');
+    
+    // Read the file and send the JSON data
+    fs.readFile(postsPath, 'utf8', (err, data) => {
+        if (err) {
+            return res.status(500).json({ error: "Failed to load posts" });
+        }
+        res.json(JSON.parse(data));
+    });
 });
 
 // Start the server
